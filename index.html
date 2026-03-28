@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Who Are You? — Personality Survey</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --ink: #1a1209;
@@ -15,7 +15,6 @@
     --gold: #b8860b;
     --muted: #7a6f5e;
     --card: #faf7f0;
-    --shadow: rgba(26,18,9,0.12);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -30,15 +29,47 @@
       radial-gradient(ellipse at 90% 80%, rgba(44,122,75,0.06) 0%, transparent 50%);
   }
 
-  /* ── NOISE OVERLAY ── */
+  body.zh { font-family: 'Noto Serif SC', serif; }
+  body.zh .q-text { font-family: 'Noto Serif SC', serif; font-size: 1.15rem; }
+  body.zh .hero h1 { font-family: 'Noto Serif SC', serif; letter-spacing: 0.05em; }
+  body.zh .name-section input { font-family: 'Noto Serif SC', serif; }
+  body.zh .opt-text { font-family: 'Noto Serif SC', serif; }
+
   body::before {
     content: '';
     position: fixed; inset: 0;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-    pointer-events: none; z-index: 0;
-    opacity: 0.5;
+    pointer-events: none; z-index: 0; opacity: 0.5;
   }
 
+  /* ── LANGUAGE TOGGLE ── */
+  .lang-toggle {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 32px;
+    border: 1px solid var(--ink);
+    width: fit-content;
+    align-self: flex-end;
+    margin-left: auto;
+    overflow: hidden;
+  }
+
+  .lang-btn {
+    background: transparent;
+    border: none;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    padding: 8px 16px;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+
+  .lang-btn.active { background: var(--ink); color: var(--paper); }
+  .lang-btn:hover:not(.active) { background: var(--paper2); color: var(--ink); }
+
+  /* ── WRAPPER ── */
   .wrapper {
     max-width: 1100px;
     margin: 0 auto;
@@ -60,7 +91,7 @@
     text-transform: uppercase;
     color: var(--accent);
     border: 1px solid var(--accent);
-    padding: 4px 12px;
+    padding: 4px 14px;
     margin-bottom: 20px;
   }
 
@@ -72,10 +103,7 @@
     margin-bottom: 16px;
   }
 
-  .hero h1 em {
-    font-style: italic;
-    color: var(--accent);
-  }
+  .hero h1 em { font-style: italic; color: var(--accent); }
 
   .hero p {
     font-size: clamp(16px, 1.4vw, 22px);
@@ -85,7 +113,7 @@
     margin: 0 auto 32px;
   }
 
-  /* ── NAME INPUT ── */
+  /* ── NAME ── */
   .name-section {
     background: var(--card);
     border: 1px solid var(--paper2);
@@ -102,6 +130,7 @@
     text-transform: uppercase;
     color: var(--muted);
     margin-bottom: 10px;
+    font-family: 'DM Mono', monospace;
   }
 
   .name-section input {
@@ -122,9 +151,7 @@
 
   /* ── PROGRESS ── */
   .progress-bar-wrap {
-    position: sticky;
-    top: 0;
-    z-index: 100;
+    position: sticky; top: 0; z-index: 100;
     background: var(--paper);
     padding: 12px 0 10px;
     margin-bottom: 40px;
@@ -139,19 +166,12 @@
     text-transform: uppercase;
     color: var(--muted);
     margin-bottom: 8px;
+    font-family: 'DM Mono', monospace;
   }
 
-  .progress-track {
-    height: 2px;
-    background: var(--paper2);
-    position: relative;
-    overflow: hidden;
-  }
-
+  .progress-track { height: 2px; background: var(--paper2); overflow: hidden; }
   .progress-fill {
-    height: 100%;
-    background: var(--accent);
-    width: 0%;
+    height: 100%; background: var(--accent); width: 0%;
     transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
   }
 
@@ -163,104 +183,63 @@
     align-items: start;
   }
 
-  .section-divider {
-    grid-column: 1 / -1;
-  }
+  .section-divider { grid-column: 1 / -1; }
 
   @media (max-width: 860px) {
-    #questionsContainer {
-      grid-template-columns: 1fr;
-    }
+    #questionsContainer { grid-template-columns: 1fr; }
   }
 
-  /* ── QUESTION CARDS ── */
+  /* ── QUESTION BLOCKS ── */
   .question-block {
-    margin-bottom: 36px;
     opacity: 0;
     transform: translateY(20px);
     animation: fadeSlideUp 0.5s ease forwards;
   }
 
-  .question-block:nth-child(1)  { animation-delay: 0.05s }
-  .question-block:nth-child(2)  { animation-delay: 0.10s }
-  .question-block:nth-child(3)  { animation-delay: 0.15s }
-  .question-block:nth-child(4)  { animation-delay: 0.20s }
-  .question-block:nth-child(5)  { animation-delay: 0.25s }
-  .question-block:nth-child(6)  { animation-delay: 0.30s }
-  .question-block:nth-child(7)  { animation-delay: 0.35s }
-  .question-block:nth-child(8)  { animation-delay: 0.40s }
-  .question-block:nth-child(9)  { animation-delay: 0.45s }
-  .question-block:nth-child(10) { animation-delay: 0.50s }
-
-  .q-header {
-    display: flex;
-    align-items: baseline;
-    gap: 14px;
-    margin-bottom: 14px;
-  }
+  .q-header { display: flex; align-items: baseline; gap: 14px; margin-bottom: 14px; }
 
   .q-number {
-    font-size: 13px;
-    letter-spacing: 0.2em;
-    color: var(--accent);
-    min-width: 36px;
-    font-weight: 500;
+    font-size: 13px; letter-spacing: 0.2em;
+    color: var(--accent); min-width: 36px; font-weight: 500;
+    font-family: 'DM Mono', monospace;
   }
 
   .q-category {
-    font-size: 12px;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
-    color: var(--muted);
-    background: var(--paper2);
-    padding: 2px 8px;
+    font-size: 12px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--muted);
+    background: var(--paper2); padding: 2px 8px;
+    font-family: 'DM Mono', monospace;
   }
 
   .q-text {
     font-family: 'Playfair Display', serif;
-    font-size: 1.25rem;
-    line-height: 1.5;
+    font-size: 1.25rem; line-height: 1.55;
     color: var(--ink);
-    margin-left: 50px;
-    margin-bottom: 14px;
+    margin-left: 50px; margin-bottom: 14px;
   }
 
-  .options {
-    margin-left: 50px;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
+  .options { margin-left: 50px; display: grid; grid-template-columns: 1fr; gap: 8px; }
 
   @media (max-width: 540px) {
-    .options { grid-template-columns: 1fr; }
     .q-text { margin-left: 0; }
     .options { margin-left: 0; }
   }
 
   .option-label {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
+    display: flex; align-items: flex-start; gap: 10px;
     padding: 12px 14px;
     border: 1px solid var(--paper2);
     background: var(--card);
     cursor: pointer;
     transition: all 0.18s ease;
-    position: relative;
-    overflow: hidden;
+    position: relative; overflow: hidden;
   }
 
   .option-label::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: var(--accent);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.2s ease;
-    z-index: 0;
-    opacity: 0.06;
+    content: ''; position: absolute; inset: 0;
+    background: var(--accent); transform: scaleX(0);
+    transform-origin: left; transition: transform 0.2s ease;
+    z-index: 0; opacity: 0.06;
   }
 
   .option-label:hover { border-color: var(--ink); }
@@ -268,109 +247,58 @@
 
   input[type="radio"] { display: none; }
 
-  input[type="radio"]:checked + .option-label {
-    border-color: var(--accent);
-    background: #fdf5f4;
-  }
-
-  input[type="radio"]:checked + .option-label::before {
-    transform: scaleX(1);
-    opacity: 0.1;
-  }
-
+  input[type="radio"]:checked + .option-label { border-color: var(--accent); background: #fdf5f4; }
+  input[type="radio"]:checked + .option-label::before { transform: scaleX(1); opacity: 0.1; }
   input[type="radio"]:checked + .option-label .opt-key {
-    background: var(--accent);
-    color: white;
-    border-color: var(--accent);
+    background: var(--accent); color: white; border-color: var(--accent);
   }
 
   .opt-key {
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: 0.1em;
+    font-size: 13px; font-weight: 500; letter-spacing: 0.1em;
     min-width: 26px; height: 26px;
     border: 1px solid var(--muted);
     display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0;
-    transition: all 0.18s;
-    position: relative; z-index: 1;
-    margin-top: 1px;
+    flex-shrink: 0; transition: all 0.18s;
+    position: relative; z-index: 1; margin-top: 1px;
+    font-family: 'DM Mono', monospace;
   }
 
-  .opt-text {
-    font-size: 15px;
-    line-height: 1.5;
-    color: var(--ink);
-    position: relative; z-index: 1;
-  }
+  .opt-text { font-size: 15px; line-height: 1.5; color: var(--ink); position: relative; z-index: 1; }
 
-  /* ── DIVIDER ── */
+  /* ── SECTION DIVIDER ── */
   .section-divider {
-    display: flex;
-    align-items: center;
-    gap: 16px;
+    display: flex; align-items: center; gap: 16px;
     margin: 48px 0 40px;
-    opacity: 0;
-    animation: fadeSlideUp 0.5s ease forwards;
+    opacity: 0; animation: fadeSlideUp 0.5s ease forwards;
   }
 
   .section-divider span {
-    font-size: 13px;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
-    color: var(--muted);
-    white-space: nowrap;
+    font-size: 13px; letter-spacing: 0.25em;
+    text-transform: uppercase; color: var(--muted);
+    white-space: nowrap; font-family: 'DM Mono', monospace;
   }
 
   .section-divider::before,
-  .section-divider::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: var(--paper2);
-  }
+  .section-divider::after { content: ''; flex: 1; height: 1px; background: var(--paper2); }
 
   /* ── SUBMIT ── */
-  .submit-area {
-    margin-top: 56px;
-    text-align: center;
-    animation: fadeSlideUp 0.5s 0.6s ease both;
-  }
+  .submit-area { margin-top: 56px; text-align: center; animation: fadeSlideUp 0.5s 0.6s ease both; }
 
-  .submit-status {
-    font-size: 15px;
-    color: var(--muted);
-    margin-bottom: 20px;
-    letter-spacing: 0.05em;
-  }
-
+  .submit-status { font-size: 15px; color: var(--muted); margin-bottom: 20px; letter-spacing: 0.05em; }
   .submit-status .answered { color: var(--accent2); font-weight: 500; }
-  .submit-status .total { color: var(--ink); }
 
   .btn-submit {
-    display: inline-block;
-    background: var(--ink);
-    color: var(--paper);
-    font-family: 'DM Mono', monospace;
-    font-size: 14px;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
-    padding: 18px 56px;
-    border: none;
-    cursor: pointer;
-    transition: all 0.2s;
-    position: relative;
-    overflow: hidden;
+    display: inline-block; background: var(--ink); color: var(--paper);
+    font-family: 'DM Mono', monospace; font-size: 14px;
+    letter-spacing: 0.25em; text-transform: uppercase;
+    padding: 18px 56px; border: none; cursor: pointer;
+    transition: all 0.2s; position: relative; overflow: hidden;
   }
 
   .btn-submit::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: var(--accent);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.25s ease;
+    content: ''; position: absolute; inset: 0;
+    background: var(--accent); transform: scaleX(0);
+    transform-origin: left; transition: transform 0.25s ease;
   }
 
   .btn-submit:hover::after { transform: scaleX(1); }
@@ -379,31 +307,16 @@
   .btn-submit:disabled::after { display: none; }
 
   /* ── SUCCESS ── */
-  .success-screen {
-    display: none;
-    text-align: center;
-    padding: 80px 24px;
-    animation: fadeSlideDown 0.6s ease both;
-  }
-
+  .success-screen { display: none; text-align: center; padding: 80px 24px; animation: fadeSlideDown 0.6s ease both; }
   .success-screen.show { display: block; }
-
-  .success-icon {
-    font-size: 3.5rem;
-    margin-bottom: 24px;
-  }
+  .success-icon { font-size: 3.5rem; margin-bottom: 24px; }
 
   .success-screen h2 {
     font-family: 'Playfair Display', serif;
-    font-size: 2.8rem;
-    margin-bottom: 12px;
+    font-size: 2.8rem; margin-bottom: 12px;
   }
 
-  .success-screen p {
-    font-size: 16px;
-    color: var(--muted);
-    line-height: 1.8;
-  }
+  .success-screen p { font-size: 16px; color: var(--muted); line-height: 1.8; }
 
   /* ── ANIMATIONS ── */
   @keyframes fadeSlideDown {
@@ -418,17 +331,12 @@
 
   /* ── TOAST ── */
   .toast {
-    position: fixed;
-    bottom: 28px; left: 50%;
+    position: fixed; bottom: 28px; left: 50%;
     transform: translateX(-50%) translateY(80px);
-    background: var(--ink);
-    color: var(--paper);
-    font-size: 14px;
-    letter-spacing: 0.1em;
-    padding: 14px 28px;
-    z-index: 999;
-    transition: transform 0.3s ease;
-    white-space: nowrap;
+    background: var(--ink); color: var(--paper);
+    font-size: 14px; letter-spacing: 0.1em;
+    padding: 14px 28px; z-index: 999;
+    transition: transform 0.3s ease; white-space: nowrap;
   }
 
   .toast.show { transform: translateX(-50%) translateY(0); }
@@ -437,49 +345,48 @@
 </head>
 <body>
 
+<!-- LANGUAGE TOGGLE -->
 <div class="wrapper">
+  <div class="lang-toggle">
+    <button class="lang-btn active" id="btnEN" onclick="setLang('en')">EN</button>
+    <button class="lang-btn"        id="btnZH" onclick="setLang('zh')">中文</button>
+  </div>
 
-  <!-- HERO -->
   <header class="hero">
-    <div class="hero-tag">Personality Survey</div>
-    <h1>Who are<br><em>you?</em></h1>
-    <p>30 questions about how you see colour, make decisions, spend your time, and navigate the world. There are no right answers — only honest ones.</p>
+    <div class="hero-tag" id="heroTag">Personality Survey</div>
+    <h1 id="heroTitle">Who are<br><em>you?</em></h1>
+    <p id="heroDesc">30 questions about how you see colour, make decisions, spend your time, and navigate the world. There are no right answers — only honest ones.</p>
   </header>
 
-  <!-- NAME -->
   <div class="name-section">
-    <label for="pupilName">Your name</label>
+    <label for="pupilName" id="nameLabel">Your name</label>
     <input type="text" id="pupilName" placeholder="Enter your full name…" autocomplete="off">
   </div>
 
-  <!-- PROGRESS -->
   <div class="progress-bar-wrap">
     <div class="progress-info">
-      <span>Progress</span>
+      <span id="progressLabel">Progress</span>
       <span id="progressText">0 / 30</span>
     </div>
     <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
   </div>
 
-  <!-- QUESTIONS -->
   <div id="questionsContainer"></div>
 
-  <!-- SUBMIT -->
   <div class="submit-area" id="submitArea">
     <p class="submit-status">
       <span class="answered" id="answeredCount">0</span>
-      <span class="total"> of 30 questions answered</span>
+      <span id="submitStatusText"> of 30 questions answered</span>
     </p>
     <button class="btn-submit" id="submitBtn" disabled>
-      <span>Submit My Answers</span>
+      <span id="submitBtnText">Submit My Answers</span>
     </button>
   </div>
 
-  <!-- SUCCESS -->
   <div class="success-screen" id="successScreen">
     <div class="success-icon">✦</div>
-    <h2>Thank you.</h2>
-    <p>Your answers have been recorded.<br>Look out for the results when your class plays the identifier game.</p>
+    <h2 id="successTitle">Thank you.</h2>
+    <p id="successDesc">Your answers have been recorded.<br>Look out for the results when your class plays the identifier game.</p>
   </div>
 
 </div>
@@ -487,120 +394,271 @@
 <div class="toast" id="toast"></div>
 
 <script>
-// ─────────────────────────────────────────────
-//  GOOGLE APPS SCRIPT ENDPOINT
-//  Replace this URL after you deploy your Apps Script Web App
-// ─────────────────────────────────────────────
+// ── CONFIG ────────────────────────────────────
 const SHEET_ENDPOINT = 'YOUR_APPS_SCRIPT_URL_HERE';
 
-// ─────────────────────────────────────────────
-//  QUESTIONS DATA
-// ─────────────────────────────────────────────
-const questions = [
-  // COLOUR & VISUAL
-  { cat: 'Colour', q: 'You walk into a room and get to choose its wall colour. Which do you pick?', opts: ['A deep, moody navy or forest green', 'Warm terracotta or golden yellow', 'Crisp, clean white or pale grey', 'A bold, unexpected colour — like mustard or coral'] },
-  { cat: 'Colour', q: 'Which colour palette feels most "you"?', opts: ['Earthy neutrals — beige, brown, rust', 'Jewel tones — emerald, sapphire, burgundy', 'Pastels — blush, mint, lavender', 'Monochrome — all black, all white, or pure grey'] },
-  { cat: 'Visual', q: 'Which type of art would you most want on your wall?', opts: ['Abstract expressionism — bold splashes of colour', 'Detailed line drawings or architectural sketches', 'Photographic landscapes or nature prints', 'Minimalist geometric shapes'] },
-  { cat: 'Visual', q: 'You\'re designing your perfect desk setup. What does it look like?', opts: ['Spotlessly clean — only the essentials visible', 'Organised chaos — lots going on but I know where everything is', 'Cosy and personal — plants, photos, trinkets', 'Sleek and tech-forward — dual screens, clean cables'] },
-  { cat: 'Visual', q: 'Which of these patterns appeals to you most?', opts: ['Flowing organic shapes like leaves or waves', 'Precise geometric grids and repeating lines', 'Random, irregular textures like stone or bark', 'Vintage floral or ornate decorative motifs'] },
-
-  // HABITS & LIFESTYLE
-  { cat: 'Habits', q: 'On a free Saturday morning, you most naturally…', opts: ['Sleep in and ease into the day slowly', 'Wake up early and go for a run or walk', 'Make a big breakfast and watch something', 'Dive straight into a project or creative thing'] },
-  { cat: 'Habits', q: 'How do you prefer to consume information?', opts: ['Long-form books or articles — depth over speed', 'Podcasts or audio while doing something else', 'Short videos or visual explainers', 'Talking to people who know about it'] },
-  { cat: 'Habits', q: 'When tidying your living space, you tend to…', opts: ['Do a full deep-clean on a set schedule', 'Tidy reactively when it bothers you', 'Focus only on the visible surfaces', 'Delegate or avoid it as long as possible'] },
-  { cat: 'Habits', q: 'Which best describes your relationship with your phone?', opts: ['I check it constantly — it\'s always in my hand', 'I use it deliberately but put it away when not needed', 'I frequently forget where I left it', 'I resent how much I rely on it but can\'t stop'] },
-  { cat: 'Habits', q: 'How do you typically fall asleep?', opts: ['Out cold the moment my head hits the pillow', 'I read or listen to something to wind down', 'I lie awake thinking about the day — or tomorrow', 'I scroll my phone until I drift off'] },
-
-  // PERSONALITY & SOCIAL
-  { cat: 'Personality', q: 'A friend cancels your plans last minute. Your honest first reaction is…', opts: ['Relief — secretly I wanted a quiet night in', 'Mild annoyance, then I quickly make new plans', 'Disappointment — I was really looking forward to it', 'Concern — I hope they\'re okay'] },
-  { cat: 'Personality', q: 'In a group project, you naturally gravitate toward…', opts: ['Leading and setting the direction', 'Doing the research and gathering information', 'The creative or design elements', 'Making sure everyone gets along and contributes'] },
-  { cat: 'Personality', q: 'You receive a compliment on your work. You feel…', opts: ['Pleased but slightly awkward — I deflect it', 'Genuinely proud and happy to hear it', 'Curious about what specifically they liked', 'Motivated to keep doing more of the same'] },
-  { cat: 'Personality', q: 'When you make a mistake, your first instinct is to…', opts: ['Analyse what went wrong so it never happens again', 'Apologise and fix it as fast as possible', 'Move on quickly — dwelling on it doesn\'t help', 'Talk it through with someone I trust'] },
-  { cat: 'Personality', q: 'Your ideal social life looks like…', opts: ['A small tight-knit group I see regularly', 'A wide network of people I dip in and out of', 'One or two very close friendships — quality over quantity', 'Online community plus occasional meetups'] },
-
-  // SCENARIO — DECISION MAKING
-  { cat: 'Scenario', q: 'You\'re given £1,000 to spend however you want. You…', opts: ['Put most of it in savings or invest it', 'Plan a trip or an experience', 'Buy something you\'ve wanted for a long time', 'Split it — save half, spend half on something fun'] },
-  { cat: 'Scenario', q: 'You\'re lost in an unfamiliar city without your phone. You…', opts: ['Stay calm and ask the nearest person for help', 'Retrace your steps methodically until something is familiar', 'Find a café and wait — someone will help eventually', 'Enjoy the unplanned adventure and explore'] },
-  { cat: 'Scenario', q: 'You\'re at a buffet with every cuisine in the world. You…', opts: ['Head straight for the comfort foods you know you love', 'Try something completely unfamiliar — that\'s the whole point', 'Survey every option before making one deliberate plate', 'Pile up a bit of everything and sample as you go'] },
-  { cat: 'Scenario', q: 'You have two job offers: one pays more but is less interesting; the other is your dream role but pays less. You…', opts: ['Take the dream job — passion fuels everything', 'Take the higher-paying one and pursue interests outside work', 'Negotiate — try to get the best of both', 'Ask for more time — I need to think carefully'] },
-  { cat: 'Scenario', q: 'You witness a stranger being rude to a shop worker. You…', opts: ['Step in and say something directly to the rude person', 'Check in quietly with the shop worker afterward', 'Say nothing but seethe about it for the rest of the day', 'Report it to the manager rather than intervene yourself'] },
-
-  // SENSES & ENVIRONMENT
-  { cat: 'Senses', q: 'Which environment helps you think most clearly?', opts: ['Total silence — any noise is distracting', 'Background noise like a café or ambient music', 'Outdoors — fresh air and movement help me focus', 'Doesn\'t matter — I can focus anywhere if I need to'] },
-  { cat: 'Senses', q: 'Your ideal holiday climate is…', opts: ['Hot and sunny — beach, poolside, clear skies', 'Cool and crisp — mountains, forests, fresh air', 'Mild and overcast — city breaks, culture, history', 'Unpredictable — I love variety and weather surprises me'] },
-  { cat: 'Senses', q: 'Which of these sounds is most appealing?', opts: ['Heavy rain against a window at night', 'A busy street market with voices and movement', 'Complete outdoor silence — wind, maybe birds', 'A crackling fire with low background music'] },
-  { cat: 'Senses', q: 'You\'re choosing a scent for your home. You pick…', opts: ['Fresh and clean — like linen or light citrus', 'Warm and woody — cedar, vanilla, amber', 'Earthy and green — eucalyptus, moss, herbs', 'Sweet and cosy — cinnamon, baked goods, florals'] },
-  { cat: 'Senses', q: 'Which texture do you find most satisfying?', opts: ['Smooth and cold — polished stone or glass', 'Soft and plush — velvet, cashmere, thick wool', 'Rough and natural — unfinished wood, worn leather', 'Crisp and light — fresh cotton sheets'] },
-
-  // IMAGINATION & VALUES
-  { cat: 'Imagination', q: 'If you could live in any fictional universe, you\'d choose…', opts: ['A magical world with spells, creatures, and hidden realms', 'A far-future sci-fi world with advanced technology', 'A historical era — the past with all its character', 'A cosy slice-of-life world with no major conflict'] },
-  { cat: 'Values', q: 'Which quality do you most admire in other people?', opts: ['Honesty — even when it\'s uncomfortable', 'Creativity — the ability to see things differently', 'Reliability — always doing what they say they will', 'Empathy — genuinely understanding others\' feelings'] },
-  { cat: 'Values', q: 'What drives your decisions more than anything else?', opts: ['Logic and evidence — what makes objective sense', 'Gut feeling and instinct', 'What feels fair and right to me', 'What impact it will have on others around me'] },
-  { cat: 'Imagination', q: 'If you could have one extraordinary ability, you\'d choose…', opts: ['The ability to learn any skill instantly', 'To understand and speak every language', 'To see the future — just a few days ahead', 'To be invisible whenever I choose'] },
-  { cat: 'Values', q: 'Which statement resonates with you most strongly?', opts: ['"I\'d rather try and fail than never try at all."', '"Slow and steady — consistency beats intensity."', '"I\'d rather do a few things exceptionally well."', '"The journey matters more than the destination."'] },
-  { cat: 'Reflection', q: 'At the end of a good day, what\'s most likely to have made it good?', opts: ['I made real progress on something meaningful to me', 'I had a genuine, fun connection with someone', 'I discovered or learned something new', 'I had peace, quiet, and time to just be'] },
-];
-
-// ─────────────────────────────────────────────
-//  BUILD THE DOM
-// ─────────────────────────────────────────────
-const container = document.getElementById('questionsContainer');
-
-const sectionOrder = ['Colour', 'Visual', 'Habits', 'Personality', 'Scenario', 'Senses', 'Imagination', 'Values', 'Reflection'];
-const sectionLabels = {
-  'Colour':      'Part I — Colour & Visual',
-  'Habits':      'Part II — Habits & Lifestyle',
-  'Personality': 'Part III — Personality',
-  'Scenario':    'Part IV — Decisions & Scenarios',
-  'Senses':      'Part V — Senses & Environment',
-  'Imagination': 'Part VI — Imagination & Values',
+// ── UI STRINGS ────────────────────────────────
+const ui = {
+  en: {
+    heroTag: 'Personality Survey',
+    heroTitle: 'Who are<br><em>you?</em>',
+    heroDesc: '30 questions about how you see colour, make decisions, spend your time, and navigate the world. There are no right answers — only honest ones.',
+    nameLabel: 'Your name',
+    namePlaceholder: 'Enter your full name…',
+    progressLabel: 'Progress',
+    submitStatus: ' of 30 questions answered',
+    submitBtn: 'Submit My Answers',
+    submitting: 'Submitting…',
+    successTitle: 'Thank you.',
+    successDesc: 'Your answers have been recorded.<br>Look out for the results when your class plays the identifier game.',
+    toastNoName: 'Please enter your name first.',
+    toastIncomplete: 'Please answer all 30 questions.',
+    toastError: 'Something went wrong. Please try again.',
+    sectionLabels: {
+      Colour:      'Part I — Colour & Visual',
+      Habits:      'Part II — Habits & Lifestyle',
+      Personality: 'Part III — Personality',
+      Scenario:    'Part IV — Decisions & Scenarios',
+      Senses:      'Part V — Senses & Environment',
+      Imagination: 'Part VI — Imagination & Values',
+    }
+  },
+  zh: {
+    heroTag: '个性调查问卷',
+    heroTitle: '你是<br><em>谁？</em>',
+    heroDesc: '30道问题，探索你如何感知色彩、做出决定、安排时间，以及面对世界的方式。没有对错之分，只有真实的你。',
+    nameLabel: '你的姓名',
+    namePlaceholder: '请输入你的全名……',
+    progressLabel: '进度',
+    submitStatus: ' / 30 题已作答',
+    submitBtn: '提交我的答案',
+    submitting: '提交中……',
+    successTitle: '谢谢你。',
+    successDesc: '你的答案已成功记录。<br>等待课堂识别游戏，看看结果如何！',
+    toastNoName: '请先输入你的姓名。',
+    toastIncomplete: '请回答全部 30 道题。',
+    toastError: '出现错误，请重试。',
+    sectionLabels: {
+      Colour:      '第一部分 — 色彩与视觉',
+      Habits:      '第二部分 — 习惯与生活方式',
+      Personality: '第三部分 — 性格特征',
+      Scenario:    '第四部分 — 决策与情景',
+      Senses:      '第五部分 — 感官与环境',
+      Imagination: '第六部分 — 想象力与价值观',
+    }
+  }
 };
 
-let lastCat = '';
+// ── QUESTIONS (bilingual) ─────────────────────
+const questions = [
+  // COLOUR
+  {
+    cat: { en: 'Colour', zh: '色彩' },
+    q:   { en: 'You walk into a room and get to choose its wall colour. Which do you pick?', zh: '走进一个房间，你可以选择墙壁的颜色，你会选哪种？' },
+    opts:{ en: ['A deep, moody navy or forest green','Warm terracotta or golden yellow','Crisp, clean white or pale grey','A bold, unexpected colour — like mustard or coral'],
+           zh: ['深沉的藏蓝色或森林绿','温暖的赤陶色或金黄色','清爽的白色或浅灰色','大胆而出人意料的颜色——如芥末黄或珊瑚红'] }
+  },
+  {
+    cat: { en: 'Colour', zh: '色彩' },
+    q:   { en: 'Which colour palette feels most "you"?', zh: '哪种色调最能代表你？' },
+    opts:{ en: ['Earthy neutrals — beige, brown, rust','Jewel tones — emerald, sapphire, burgundy','Pastels — blush, mint, lavender','Monochrome — all black, all white, or pure grey'],
+           zh: ['大地色系——米色、棕色、锈红','宝石色系——祖母绿、宝蓝、酒红','粉彩色系——玫瑰粉、薄荷绿、薰衣草紫','单色系——全黑、全白或纯灰'] }
+  },
+  // VISUAL
+  {
+    cat: { en: 'Visual', zh: '视觉' },
+    q:   { en: 'Which type of art would you most want on your wall?', zh: '你最希望墙上挂哪种艺术作品？' },
+    opts:{ en: ['Abstract expressionism — bold splashes of colour','Detailed line drawings or architectural sketches','Photographic landscapes or nature prints','Minimalist geometric shapes'],
+           zh: ['抽象表现主义——大胆的色彩飞溅','精细的线描画或建筑素描','摄影风景或自然版画','极简主义的几何图形'] }
+  },
+  {
+    cat: { en: 'Visual', zh: '视觉' },
+    q:   { en: 'You\'re designing your perfect desk setup. What does it look like?', zh: '你在设计理想的书桌环境，它是什么样的？' },
+    opts:{ en: ['Spotlessly clean — only the essentials visible','Organised chaos — lots going on but I know where everything is','Cosy and personal — plants, photos, trinkets','Sleek and tech-forward — dual screens, clean cables'],
+           zh: ['一尘不染——只有必要的物品','有序的混乱——东西很多但我知道在哪里','温馨而个性化——植物、照片、小摆件','简洁而科技感——双屏幕、整洁的线缆'] }
+  },
+  {
+    cat: { en: 'Visual', zh: '视觉' },
+    q:   { en: 'Which of these patterns appeals to you most?', zh: '以下哪种图案最吸引你？' },
+    opts:{ en: ['Flowing organic shapes like leaves or waves','Precise geometric grids and repeating lines','Random, irregular textures like stone or bark','Vintage floral or ornate decorative motifs'],
+           zh: ['流动的有机形态，如叶子或波浪','精确的几何网格和重复线条','随机不规则的纹理，如石头或树皮','复古花卉或华丽的装饰图案'] }
+  },
+  // HABITS
+  {
+    cat: { en: 'Habits', zh: '习惯' },
+    q:   { en: 'On a free Saturday morning, you most naturally…', zh: '在一个自由的周六早晨，你最自然的状态是……' },
+    opts:{ en: ['Sleep in and ease into the day slowly','Wake up early and go for a run or walk','Make a big breakfast and watch something','Dive straight into a project or creative thing'],
+           zh: ['睡懒觉，慢慢开始新的一天','早起去跑步或散步','做一顿丰盛的早餐，顺便看点什么','立刻投入某个项目或创意活动'] }
+  },
+  {
+    cat: { en: 'Habits', zh: '习惯' },
+    q:   { en: 'How do you prefer to consume information?', zh: '你更喜欢用哪种方式获取信息？' },
+    opts:{ en: ['Long-form books or articles — depth over speed','Podcasts or audio while doing something else','Short videos or visual explainers','Talking to people who know about it'],
+           zh: ['长篇书籍或文章——重视深度而非速度','边做其他事边听播客或音频','短视频或可视化解说','向了解该话题的人请教'] }
+  },
+  {
+    cat: { en: 'Habits', zh: '习惯' },
+    q:   { en: 'When tidying your living space, you tend to…', zh: '整理居住空间时，你通常会……' },
+    opts:{ en: ['Do a full deep-clean on a set schedule','Tidy reactively when it bothers you','Focus only on the visible surfaces','Delegate or avoid it as long as possible'],
+           zh: ['按固定时间表彻底大扫除','等到看不下去时才动手整理','只整理看得见的表面','尽量推迟或让别人做'] }
+  },
+  {
+    cat: { en: 'Habits', zh: '习惯' },
+    q:   { en: 'Which best describes your relationship with your phone?', zh: '哪种描述最符合你与手机的关系？' },
+    opts:{ en: ['I check it constantly — it\'s always in my hand','I use it deliberately but put it away when not needed','I frequently forget where I left it','I resent how much I rely on it but can\'t stop'],
+           zh: ['频繁查看——手机几乎不离手','有目的地使用，不需要时会放下','经常忘记把手机放在哪里','对依赖手机感到厌烦，但就是停不下来'] }
+  },
+  {
+    cat: { en: 'Habits', zh: '习惯' },
+    q:   { en: 'How do you typically fall asleep?', zh: '你通常是怎样入睡的？' },
+    opts:{ en: ['Out cold the moment my head hits the pillow','I read or listen to something to wind down','I lie awake thinking about the day — or tomorrow','I scroll my phone until I drift off'],
+           zh: ['头一碰枕头就睡着','看书或听点什么来放松','躺着回想今天或明天的事，久久难眠','刷手机刷到迷迷糊糊睡过去'] }
+  },
+  // PERSONALITY
+  {
+    cat: { en: 'Personality', zh: '性格' },
+    q:   { en: 'A friend cancels your plans last minute. Your honest first reaction is…', zh: '朋友临时取消了约定，你内心真实的第一反应是……' },
+    opts:{ en: ['Relief — secretly I wanted a quiet night in','Mild annoyance, then I quickly make new plans','Disappointment — I was really looking forward to it','Concern — I hope they\'re okay'],
+           zh: ['松了口气——其实我更想安静地待在家里','有点烦，但很快就重新安排计划','失望——我真的很期待这次约会','担心——希望他们没事'] }
+  },
+  {
+    cat: { en: 'Personality', zh: '性格' },
+    q:   { en: 'In a group project, you naturally gravitate toward…', zh: '在小组项目中，你最自然地会倾向于……' },
+    opts:{ en: ['Leading and setting the direction','Doing the research and gathering information','The creative or design elements','Making sure everyone gets along and contributes'],
+           zh: ['主导并设定方向','做调研和收集信息','负责创意或设计部分','确保大家团结合作、各尽其责'] }
+  },
+  {
+    cat: { en: 'Personality', zh: '性格' },
+    q:   { en: 'You receive a compliment on your work. You feel…', zh: '有人称赞你的工作，你的感受是……' },
+    opts:{ en: ['Pleased but slightly awkward — I deflect it','Genuinely proud and happy to hear it','Curious about what specifically they liked','Motivated to keep doing more of the same'],
+           zh: ['高兴但有些尴尬——我会把话题转开','真心感到自豪和开心','好奇他们具体喜欢哪里','受到激励，想继续做更多类似的事'] }
+  },
+  {
+    cat: { en: 'Personality', zh: '性格' },
+    q:   { en: 'When you make a mistake, your first instinct is to…', zh: '当你犯了错误，你的第一反应是……' },
+    opts:{ en: ['Analyse what went wrong so it never happens again','Apologise and fix it as fast as possible','Move on quickly — dwelling on it doesn\'t help','Talk it through with someone I trust'],
+           zh: ['分析哪里出了问题，避免再次发生','道歉并尽快弥补','迅速翻篇——纠结没有意义','找信任的人谈谈，梳理一下'] }
+  },
+  {
+    cat: { en: 'Personality', zh: '性格' },
+    q:   { en: 'Your ideal social life looks like…', zh: '你理想的社交生活是……' },
+    opts:{ en: ['A small tight-knit group I see regularly','A wide network of people I dip in and out of','One or two very close friendships — quality over quantity','Online community plus occasional meetups'],
+           zh: ['一个经常见面的小圈子','广泛的人脉，随时可以联系','一两段非常亲密的友谊——质量胜于数量','线上社群加上偶尔的线下见面'] }
+  },
+  // SCENARIO
+  {
+    cat: { en: 'Scenario', zh: '情景' },
+    q:   { en: 'You\'re given £1,000 to spend however you want. You…', zh: '如果有人给你1000元随意花，你会……' },
+    opts:{ en: ['Put most of it in savings or invest it','Plan a trip or an experience','Buy something you\'ve wanted for a long time','Split it — save half, spend half on something fun'],
+           zh: ['大部分存起来或投资','计划一次旅行或体验','买一件心仪已久的东西','一半存起来，一半花在有趣的事上'] }
+  },
+  {
+    cat: { en: 'Scenario', zh: '情景' },
+    q:   { en: 'You\'re lost in an unfamiliar city without your phone. You…', zh: '你在陌生城市迷路了，还没有手机。你会……' },
+    opts:{ en: ['Stay calm and ask the nearest person for help','Retrace your steps methodically until something is familiar','Find a café and wait — someone will help eventually','Enjoy the unplanned adventure and explore'],
+           zh: ['保持冷静，向最近的人求助','有条理地原路返回，直到找到熟悉的地方','找家咖啡馆坐下等，总会有人帮忙的','享受这次意外的冒险，随意探索'] }
+  },
+  {
+    cat: { en: 'Scenario', zh: '情景' },
+    q:   { en: 'You\'re at a buffet with every cuisine in the world. You…', zh: '你面前摆着来自全球各地的自助餐，你会……' },
+    opts:{ en: ['Head straight for the comfort foods you know you love','Try something completely unfamiliar — that\'s the whole point','Survey every option before making one deliberate plate','Pile up a bit of everything and sample as you go'],
+           zh: ['直奔熟悉的家常菜','尝试完全陌生的东西——这才是重点','先把所有选择看一遍，再仔细挑选','每样都盛一点，边吃边尝试'] }
+  },
+  {
+    cat: { en: 'Scenario', zh: '情景' },
+    q:   { en: 'You have two job offers: one pays more but is less interesting; the other is your dream role but pays less. You…', zh: '你收到两份工作邀请：一份薪资高但没那么有趣，另一份是梦想工作但薪资低。你会……' },
+    opts:{ en: ['Take the dream job — passion fuels everything','Take the higher-paying one and pursue interests outside work','Negotiate — try to get the best of both','Ask for more time — I need to think carefully'],
+           zh: ['选梦想工作——热情才是最大的驱动力','选高薪的，在工作之外追求兴趣','谈判——尝试两者兼得','要求更多时间——我需要仔细考虑'] }
+  },
+  {
+    cat: { en: 'Scenario', zh: '情景' },
+    q:   { en: 'You witness a stranger being rude to a shop worker. You…', zh: '你目睹一个陌生人对店员无礼，你会……' },
+    opts:{ en: ['Step in and say something directly to the rude person','Check in quietly with the shop worker afterward','Say nothing but seethe about it for the rest of the day','Report it to the manager rather than intervene yourself'],
+           zh: ['直接介入，当面指出对方的无礼','事后悄悄去关心那位店员','什么也不说，但心里愤愤不平一整天','向店长反映，而不是自己介入'] }
+  },
+  // SENSES
+  {
+    cat: { en: 'Senses', zh: '感官' },
+    q:   { en: 'Which environment helps you think most clearly?', zh: '在哪种环境下你思维最清晰？' },
+    opts:{ en: ['Total silence — any noise is distracting','Background noise like a café or ambient music','Outdoors — fresh air and movement help me focus','Doesn\'t matter — I can focus anywhere if I need to'],
+           zh: ['绝对安静——任何噪音都会分散注意力','背景噪音，如咖啡馆或环境音乐','户外——新鲜空气和走动有助于我集中注意力','无所谓——需要时我在哪里都能专注'] }
+  },
+  {
+    cat: { en: 'Senses', zh: '感官' },
+    q:   { en: 'Your ideal holiday climate is…', zh: '你理想的度假气候是……' },
+    opts:{ en: ['Hot and sunny — beach, poolside, clear skies','Cool and crisp — mountains, forests, fresh air','Mild and overcast — city breaks, culture, history','Unpredictable — I love variety and weather surprises me'],
+           zh: ['炎热晴朗——海滩、泳池、蓝天','凉爽清新——山川、森林、清新空气','温和多云——城市度假、文化历史','变幻莫测——我喜欢多样性和天气带来的惊喜'] }
+  },
+  {
+    cat: { en: 'Senses', zh: '感官' },
+    q:   { en: 'Which of these sounds is most appealing?', zh: '以下哪种声音最令你心旷神怡？' },
+    opts:{ en: ['Heavy rain against a window at night','A busy street market with voices and movement','Complete outdoor silence — wind, maybe birds','A crackling fire with low background music'],
+           zh: ['夜晚大雨敲打窗户的声音','热闹的街市，人声鼎沸','户外的寂静——风声，或许还有鸟鸣','噼啪的篝火配上轻柔的背景音乐'] }
+  },
+  {
+    cat: { en: 'Senses', zh: '感官' },
+    q:   { en: 'You\'re choosing a scent for your home. You pick…', zh: '你在为家选一种香味，你会选……' },
+    opts:{ en: ['Fresh and clean — like linen or light citrus','Warm and woody — cedar, vanilla, amber','Earthy and green — eucalyptus, moss, herbs','Sweet and cosy — cinnamon, baked goods, florals'],
+           zh: ['清新洁净——如亚麻或淡淡柑橘','温暖木质——雪松、香草、琥珀','大地绿意——桉树、苔藓、草本','甜蜜温馨——肉桂、烘焙香、花香'] }
+  },
+  {
+    cat: { en: 'Senses', zh: '感官' },
+    q:   { en: 'Which texture do you find most satisfying?', zh: '你觉得哪种质感最令人满足？' },
+    opts:{ en: ['Smooth and cold — polished stone or glass','Soft and plush — velvet, cashmere, thick wool','Rough and natural — unfinished wood, worn leather','Crisp and light — fresh cotton sheets'],
+           zh: ['光滑冰凉——抛光的石头或玻璃','柔软蓬松——天鹅绒、羊绒、厚羊毛','粗糙天然——原木、做旧皮革','爽脆轻盈——新鲜棉质床单'] }
+  },
+  // IMAGINATION
+  {
+    cat: { en: 'Imagination', zh: '想象' },
+    q:   { en: 'If you could live in any fictional universe, you\'d choose…', zh: '如果你可以生活在任何虚构宇宙中，你会选……' },
+    opts:{ en: ['A magical world with spells, creatures, and hidden realms','A far-future sci-fi world with advanced technology','A historical era — the past with all its character','A cosy slice-of-life world with no major conflict'],
+           zh: ['充满魔法、奇幻生物和隐秘领域的魔法世界','拥有先进技术的遥远未来科幻世界','某个历史时代——充满年代感的过去','没有大冲突的温馨日常世界'] }
+  },
+  // VALUES
+  {
+    cat: { en: 'Values', zh: '价值观' },
+    q:   { en: 'Which quality do you most admire in other people?', zh: '你最欣赏别人身上的哪种品质？' },
+    opts:{ en: ['Honesty — even when it\'s uncomfortable','Creativity — the ability to see things differently','Reliability — always doing what they say they will','Empathy — genuinely understanding others\' feelings'],
+           zh: ['诚实——即使让人不舒服也坦诚相待','创造力——能以不同的眼光看待事物','可靠——言出必行','共情——真正理解他人的感受'] }
+  },
+  {
+    cat: { en: 'Values', zh: '价值观' },
+    q:   { en: 'What drives your decisions more than anything else?', zh: '什么最能驱动你做出决定？' },
+    opts:{ en: ['Logic and evidence — what makes objective sense','Gut feeling and instinct','What feels fair and right to me','What impact it will have on others around me'],
+           zh: ['逻辑与依据——客观上最合理的选择','直觉和本能','对我来说感觉公平且正确的事','对身边的人会产生怎样的影响'] }
+  },
+  {
+    cat: { en: 'Imagination', zh: '想象' },
+    q:   { en: 'If you could have one extraordinary ability, you\'d choose…', zh: '如果你可以拥有一种超凡的能力，你会选……' },
+    opts:{ en: ['The ability to learn any skill instantly','To understand and speak every language','To see the future — just a few days ahead','To be invisible whenever I choose'],
+           zh: ['瞬间掌握任何技能的能力','听懂并流利说每一种语言','预见未来——哪怕只是未来几天','随时可以隐身'] }
+  },
+  {
+    cat: { en: 'Values', zh: '价值观' },
+    q:   { en: 'Which statement resonates with you most strongly?', zh: '以下哪句话最能引起你的共鸣？' },
+    opts:{ en: ['"I\'d rather try and fail than never try at all."','"Slow and steady — consistency beats intensity."','"I\'d rather do a few things exceptionally well."','"The journey matters more than the destination."'],
+           zh: ['"宁愿尝试后失败，也不愿从未尝试。"','"慢慢来——持续比冲劲更重要。"','"我宁愿把几件事做到极致。"','"过程比结果更重要。"'] }
+  },
+  // REFLECTION
+  {
+    cat: { en: 'Reflection', zh: '反思' },
+    q:   { en: 'At the end of a good day, what\'s most likely to have made it good?', zh: '一天结束，回顾美好的一天，最可能是什么让它如此美好？' },
+    opts:{ en: ['I made real progress on something meaningful to me','I had a genuine, fun connection with someone','I discovered or learned something new','I had peace, quiet, and time to just be'],
+           zh: ['在某件对我有意义的事上取得了真正的进展','与某人有了真实而愉快的交流','发现或学到了新东西','享受了宁静，有时间做回自己'] }
+  },
+];
 
-questions.forEach((q, i) => {
-  const bigCat = q.cat === 'Visual' ? 'Colour' :
-                 q.cat === 'Values' || q.cat === 'Reflection' ? 'Imagination' : q.cat;
+// ── HELPERS ───────────────────────────────────
+const bigCatOf = cat => {
+  const en = cat.en;
+  if (en === 'Visual') return 'Colour';
+  if (en === 'Values' || en === 'Reflection') return 'Imagination';
+  return en;
+};
 
-  if (bigCat !== lastCat && sectionLabels[bigCat]) {
-    const div = document.createElement('div');
-    div.className = 'section-divider';
-    div.style.animationDelay = `${0.05 * i}s`;
-    div.innerHTML = `<span>${sectionLabels[bigCat]}</span>`;
-    container.appendChild(div);
-    lastCat = bigCat;
-  }
+let currentLang = 'en';
 
-  const block = document.createElement('div');
-  block.className = 'question-block';
-  block.style.animationDelay = `${0.05 * (i % 10)}s`;
-
-  const optionsHTML = q.opts.map((opt, j) => {
-    const letter = ['A','B','C','D'][j];
-    return `
-      <div>
-        <input type="radio" name="q${i}" id="q${i}_${letter}" value="${letter}">
-        <label class="option-label" for="q${i}_${letter}">
-          <span class="opt-key">${letter}</span>
-          <span class="opt-text">${opt}</span>
-        </label>
-      </div>`;
-  }).join('');
-
-  block.innerHTML = `
-    <div class="q-header">
-      <span class="q-number">Q${String(i+1).padStart(2,'0')}</span>
-      <span class="q-category">${q.cat}</span>
-    </div>
-    <p class="q-text">${q.q}</p>
-    <div class="options">${optionsHTML}</div>`;
-
-  container.appendChild(block);
-});
-
-// ─────────────────────────────────────────────
-//  LIVE PROGRESS
-// ─────────────────────────────────────────────
+// ── GET CURRENT ANSWERS ───────────────────────
 function getAnswers() {
   const ans = {};
   questions.forEach((_, i) => {
@@ -610,62 +668,141 @@ function getAnswers() {
   return ans;
 }
 
+// ── UPDATE PROGRESS BAR ───────────────────────
 function updateProgress() {
-  const ans = getAnswers();
-  const count = Object.keys(ans).length;
-  document.getElementById('progressFill').style.width = `${(count/30)*100}%`;
-  document.getElementById('progressText').textContent = `${count} / 30`;
+  const count = Object.keys(getAnswers()).length;
+  document.getElementById('progressFill').style.width  = `${(count/30)*100}%`;
+  document.getElementById('progressText').textContent  = `${count} / 30`;
   document.getElementById('answeredCount').textContent = count;
-  document.getElementById('submitBtn').disabled = count < 30;
+  document.getElementById('submitBtn').disabled        = count < 30;
 }
 
-container.addEventListener('change', updateProgress);
+// ── BUILD QUESTIONS ───────────────────────────
+function buildQuestions(lang) {
+  const container   = document.getElementById('questionsContainer');
+  const saved       = getAnswers();   // preserve selections across language switch
+  container.innerHTML = '';
 
-// ─────────────────────────────────────────────
-//  SUBMIT
-// ─────────────────────────────────────────────
+  const labels    = ui[lang].sectionLabels;
+  let lastBigCat  = '';
+
+  questions.forEach((q, i) => {
+    const bigCat = bigCatOf(q.cat);
+
+    // Section divider
+    if (bigCat !== lastBigCat && labels[bigCat]) {
+      const div = document.createElement('div');
+      div.className = 'section-divider';
+      div.innerHTML = `<span>${labels[bigCat]}</span>`;
+      container.appendChild(div);
+      lastBigCat = bigCat;
+    }
+
+    const block = document.createElement('div');
+    block.className = 'question-block';
+    block.style.animationDelay = `${0.04 * (i % 10)}s`;
+
+    const catLabel = q.cat[lang];
+    const qText    = q.q[lang];
+    const opts     = q.opts[lang];
+
+    const optionsHTML = opts.map((opt, j) => {
+      const letter  = ['A','B','C','D'][j];
+      const checked = saved[i] === letter ? 'checked' : '';
+      return `<div>
+        <input type="radio" name="q${i}" id="q${i}_${letter}" value="${letter}" ${checked}>
+        <label class="option-label" for="q${i}_${letter}">
+          <span class="opt-key">${letter}</span>
+          <span class="opt-text">${opt}</span>
+        </label>
+      </div>`;
+    }).join('');
+
+    block.innerHTML = `
+      <div class="q-header">
+        <span class="q-number">Q${String(i+1).padStart(2,'0')}</span>
+        <span class="q-category">${catLabel}</span>
+      </div>
+      <p class="q-text">${qText}</p>
+      <div class="options">${optionsHTML}</div>`;
+
+    container.appendChild(block);
+  });
+
+  container.addEventListener('change', updateProgress);
+  updateProgress();
+}
+
+// ── SWITCH LANGUAGE ───────────────────────────
+function setLang(lang) {
+  currentLang = lang;
+  const t = ui[lang];
+
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.body.className       = lang === 'zh' ? 'zh' : '';
+
+  document.getElementById('btnEN').classList.toggle('active', lang === 'en');
+  document.getElementById('btnZH').classList.toggle('active', lang === 'zh');
+
+  document.getElementById('heroTag').textContent          = t.heroTag;
+  document.getElementById('heroTitle').innerHTML          = t.heroTitle;
+  document.getElementById('heroDesc').textContent         = t.heroDesc;
+  document.getElementById('nameLabel').textContent        = t.nameLabel;
+  document.getElementById('pupilName').placeholder        = t.namePlaceholder;
+  document.getElementById('progressLabel').textContent    = t.progressLabel;
+  document.getElementById('submitStatusText').textContent = t.submitStatus;
+  document.getElementById('submitBtnText').textContent    = t.submitBtn;
+  document.getElementById('successTitle').textContent     = t.successTitle;
+  document.getElementById('successDesc').innerHTML        = t.successDesc;
+
+  buildQuestions(lang);
+}
+
+// ── TOAST ─────────────────────────────────────
 function showToast(msg, isError = false) {
   const t = document.getElementById('toast');
   t.textContent = msg;
-  t.className = 'toast' + (isError ? ' error' : '');
+  t.className   = 'toast' + (isError ? ' error' : '');
   t.classList.add('show');
   setTimeout(() => t.classList.remove('show'), 3500);
 }
 
+// ── SUBMIT ────────────────────────────────────
 document.getElementById('submitBtn').addEventListener('click', async () => {
+  const t    = ui[currentLang];
   const name = document.getElementById('pupilName').value.trim();
-  if (!name) { showToast('Please enter your name first.', true); return; }
+  if (!name) { showToast(t.toastNoName, true); return; }
 
   const answers = getAnswers();
-  if (Object.keys(answers).length < 30) { showToast('Please answer all 30 questions.', true); return; }
+  if (Object.keys(answers).length < 30) { showToast(t.toastIncomplete, true); return; }
 
   const btn = document.getElementById('submitBtn');
   btn.disabled = true;
-  btn.querySelector('span').textContent = 'Submitting…';
+  document.getElementById('submitBtnText').textContent = t.submitting;
 
-  // Build row: name, q1, q2, … q30
   const row = { name };
   questions.forEach((_, i) => { row[`q${i+1}`] = answers[i]; });
 
   try {
     await fetch(SHEET_ENDPOINT, {
-      method: 'POST',
-      mode: 'no-cors',
+      method: 'POST', mode: 'no-cors',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(row)
     });
-    // no-cors means we can't read the response, but the POST fires
-    document.querySelector('.wrapper').querySelector('.name-section').style.display = 'none';
+    document.querySelector('.name-section').style.display       = 'none';
     document.getElementById('questionsContainer').style.display = 'none';
-    document.getElementById('submitArea').style.display = 'none';
-    document.querySelector('.progress-bar-wrap').style.display = 'none';
+    document.getElementById('submitArea').style.display         = 'none';
+    document.querySelector('.progress-bar-wrap').style.display  = 'none';
     document.getElementById('successScreen').classList.add('show');
   } catch (err) {
-    showToast('Something went wrong. Please try again.', true);
+    showToast(t.toastError, true);
     btn.disabled = false;
-    btn.querySelector('span').textContent = 'Submit My Answers';
+    document.getElementById('submitBtnText').textContent = t.submitBtn;
   }
 });
+
+// ── INIT ──────────────────────────────────────
+buildQuestions('en');
 </script>
 </body>
 </html>
