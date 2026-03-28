@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Who Are You? — Personality Survey</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1209;
+    --paper: #f5f0e8;
+    --paper2: #ede7d4;
+    --accent: #c0392b;
+    --accent2: #2c7a4b;
+    --gold: #b8860b;
+    --muted: #7a6f5e;
+    --card: #faf7f0;
+    --shadow: rgba(26,18,9,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 10% 20%, rgba(192,57,43,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 80%, rgba(44,122,75,0.06) 0%, transparent 50%);
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0;
+    opacity: 0.5;
+  }
+
+  .wrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 60px 48px 100px;
+    position: relative; z-index: 1;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    text-align: center;
+    margin-bottom: 64px;
+    animation: fadeSlideDown 0.8s ease both;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 4px 12px;
+    margin-bottom: 20px;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.8rem, 8vw, 6.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero p {
+    font-size: 16px;
+    color: var(--muted);
+    line-height: 1.8;
+    max-width: 680px;
+    margin: 0 auto 32px;
+  }
+
+  /* ── NAME INPUT ── */
+  .name-section {
+    background: var(--card);
+    border: 1px solid var(--paper2);
+    border-left: 3px solid var(--gold);
+    padding: 28px 32px;
+    margin-bottom: 48px;
+    animation: fadeSlideDown 0.8s 0.2s ease both;
+  }
+
+  .name-section label {
+    display: block;
+    font-size: 13px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .name-section input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--ink);
+    padding: 8px 0;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .name-section input:focus { border-bottom-color: var(--accent); }
+  .name-section input::placeholder { color: var(--paper2); }
+
+  /* ── PROGRESS ── */
+  .progress-bar-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--paper);
+    padding: 12px 0 10px;
+    margin-bottom: 40px;
+    border-bottom: 1px solid var(--paper2);
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .progress-track {
+    height: 2px;
+    background: var(--paper2);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* ── QUESTION GRID ── */
+  #questionsContainer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px 56px;
+    align-items: start;
+  }
+
+  .section-divider {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 860px) {
+    #questionsContainer {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ── QUESTION CARDS ── */
+  .question-block {
+    margin-bottom: 36px;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeSlideUp 0.5s ease forwards;
+  }
+
+  .question-block:nth-child(1)  { animation-delay: 0.05s }
+  .question-block:nth-child(2)  { animation-delay: 0.10s }
+  .question-block:nth-child(3)  { animation-delay: 0.15s }
+  .question-block:nth-child(4)  { animation-delay: 0.20s }
+  .question-block:nth-child(5)  { animation-delay: 0.25s }
+  .question-block:nth-child(6)  { animation-delay: 0.30s }
+  .question-block:nth-child(7)  { animation-delay: 0.35s }
+  .question-block:nth-child(8)  { animation-delay: 0.40s }
+  .question-block:nth-child(9)  { animation-delay: 0.45s }
+  .question-block:nth-child(10) { animation-delay: 0.50s }
+
+  .q-header {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .q-number {
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    min-width: 36px;
+    font-weight: 500;
+  }
+
+  .q-category {
+    font-size: 12px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--paper2);
+    padding: 2px 8px;
+  }
+
+  .q-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    line-height: 1.5;
+    color: var(--ink);
+    margin-left: 50px;
+    margin-bottom: 14px;
+  }
+
+  .options {
+    margin-left: 50px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  @media (max-width: 540px) {
+    .options { grid-template-columns: 1fr; }
+    .q-text { margin-left: 0; }
+    .options { margin-left: 0; }
+  }
+
+  .option-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--paper2);
+    background: var(--card);
+    cursor: pointer;
+    transition: all 0.18s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option-label::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.2s ease;
+    z-index: 0;
+    opacity: 0.06;
+  }
+
+  .option-label:hover { border-color: var(--ink); }
+  .option-label:hover::before { transform: scaleX(1); }
+
+  input[type="radio"] { display: none; }
+
+  input[type="radio"]:checked + .option-label {
+    border-color: var(--accent);
+    background: #fdf5f4;
+  }
+
+  input[type="radio"]:checked + .option-label::before {
+    transform: scaleX(1);
+    opacity: 0.1;
+  }
+
+  input[type="radio"]:checked + .option-label .opt-key {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+
+  .opt-key {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    min-width: 26px; height: 26px;
+    border: 1px solid var(--muted);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.18s;
+    position: relative; z-index: 1;
+    margin-top: 1px;
+  }
+
+  .opt-text {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink);
+    position: relative; z-index: 1;
+  }
+
+  /* ── DIVIDER ── */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 48px 0 40px;
+    opacity: 0;
+    animation: fadeSlideUp 0.5s ease forwards;
+  }
+
+  .section-divider span {
+    font-size: 13px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .section-divider::before,
+  .section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--paper2);
+  }
+
+  /* ── SUBMIT ── */
+  .submit-area {
+    margin-top: 56px;
+    text-align: center;
+    animation: fadeSlideUp 0.5s 0.6s ease both;
+  }
+
+  .submit-status {
+    font-size: 15px;
+    color: var(--muted);
+    margin-bottom: 20px;
+    letter-spacing: 0.05em;
+  }
+
+  .submit-status .answered { color: var(--accent2); font-weight: 500; }
+  .submit-status .total { color: var(--ink); }
+
+  .btn-submit {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    padding: 18px 56px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-submit::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s ease;
+  }
+
+  .btn-submit:hover::after { transform: scaleX(1); }
+  .btn-submit span { position: relative; z-index: 1; }
+  .btn-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-submit:disabled::after { display: none; }
+
+  /* ── SUCCESS ── */
+  .success-screen {
+    display: none;
+    text-align: center;
+    padding: 80px 24px;
+    animation: fadeSlideDown 0.6s ease both;
+  }
+
+  .success-screen.show { display: block; }
+
+  .success-icon {
+    font-size: 3.5rem;
+    margin-bottom: 24px;
+  }
+
+  .success-screen h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem;
+    margin-bottom: 12px;
+  }
+
+  .success-screen p {
+    font-size: 16px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeSlideDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 28px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    padding: 14px 28px;
+    z-index: 999;
+    transition: transform 0.3s ease;
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.error { background: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-tag">Personality Survey</div>
+    <h1>Who are<br><em>you?</em></h1>
+    <p>30 questions about how you see colour, make decisions, spend your time, and navigate the world. There are no right answers — only honest ones.</p>
+  </header>
+
+  <!-- NAME -->
+  <div class="name-section">
+    <label for="pupilName">Your name</label>
+    <input type="text" id="pupilName" placeholder="Enter your full name…" autocomplete="off">
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-bar-wrap">
+    <div class="progress-info">
+      <span>Progress</span>
+      <span id="progressText">0 / 30</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+  <!-- QUESTIONS -->
+  <div id="questionsContainer"></div>
+
+  <!-- SUBMIT -->
+  <div class="submit-area" id="submitArea">
+    <p class="submit-status">
+      <span class="answered" id="answeredCount">0</span>
+      <span class="total"> of 30 questions answered</span>
+    </p>
+    <button class="btn-submit" id="submitBtn" disabled>
+      <span>Submit My Answers</span>
+    </button>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="success-screen" id="successScreen">
+    <div class="success-icon">✦</div>
+    <h2>Thank you.</h2>
+    <p>Your answers have been recorded.<br>Look out for the results when your class plays the identifier game.</p>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─────────────────────────────────────────────
+//  GOOGLE APPS SCRIPT ENDPOINT
+//  Replace this URL after you deploy your Apps Script Web App
+// ─────────────────────────────────────────────
+const SHEET_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzZ63s3kYcAgT5OgzaHCRjvKQ03lWmkak6xUjCRTxUNPXXQe9zFExXcxU6nJql8Awvc/exec';
+
+// ─────────────────────────────────────────────
+//  QUESTIONS DATA
+// ─────────────────────────────────────────────
+const questions = [
+  // COLOUR & VISUAL
+  { cat: 'Colour', q: 'You walk into a room and get to choose its wall colour. Which do you pick?', opts: ['A deep, moody navy or forest green', 'Warm terracotta or golden yellow', 'Crisp, clean white or pale grey', 'A bold, unexpected colour — like mustard or coral'] },
+  { cat: 'Colour', q: 'Which colour palette feels most "you"?', opts: ['Earthy neutrals — beige, brown, rust', 'Jewel tones — emerald, sapphire, burgundy', 'Pastels — blush, mint, lavender', 'Monochrome — all black, all white, or pure grey'] },
+  { cat: 'Visual', q: 'Which type of art would you most want on your wall?', opts: ['Abstract expressionism — bold splashes of colour', 'Detailed line drawings or architectural sketches', 'Photographic landscapes or nature prints', 'Minimalist geometric shapes'] },
+  { cat: 'Visual', q: 'You\'re designing your perfect desk setup. What does it look like?', opts: ['Spotlessly clean — only the essentials visible', 'Organised chaos — lots going on but I know where everything is', 'Cosy and personal — plants, photos, trinkets', 'Sleek and tech-forward — dual screens, clean cables'] },
+  { cat: 'Visual', q: 'Which of these patterns appeals to you most?', opts: ['Flowing organic shapes like leaves or waves', 'Precise geometric grids and repeating lines', 'Random, irregular textures like stone or bark', 'Vintage floral or ornate decorative motifs'] },
+
+  // HABITS & LIFESTYLE
+  { cat: 'Habits', q: 'On a free Saturday morning, you most naturally…', opts: ['Sleep in and ease into the day slowly', 'Wake up early and go for a run or walk', 'Make a big breakfast and watch something', 'Dive straight into a project or creative thing'] },
+  { cat: 'Habits', q: 'How do you prefer to consume information?', opts: ['Long-form books or articles — depth over speed', 'Podcasts or audio while doing something else', 'Short videos or visual explainers', 'Talking to people who know about it'] },
+  { cat: 'Habits', q: 'When tidying your living space, you tend to…', opts: ['Do a full deep-clean on a set schedule', 'Tidy reactively when it bothers you', 'Focus only on the visible surfaces', 'Delegate or avoid it as long as possible'] },
+  { cat: 'Habits', q: 'Which best describes your relationship with your phone?', opts: ['I check it constantly — it\'s always in my hand', 'I use it deliberately but put it away when not needed', 'I frequently forget where I left it', 'I resent how much I rely on it but can\'t stop'] },
+  { cat: 'Habits', q: 'How do you typically fall asleep?', opts: ['Out cold the moment my head hits the pillow', 'I read or listen to something to wind down', 'I lie awake thinking about the day — or tomorrow', 'I scroll my phone until I drift off'] },
+
+  // PERSONALITY & SOCIAL
+  { cat: 'Personality', q: 'A friend cancels your plans last minute. Your honest first reaction is…', opts: ['Relief — secretly I wanted a quiet night in', 'Mild annoyance, then I quickly make new plans', 'Disappointment — I was really looking forward to it', 'Concern — I hope they\'re okay'] },
+  { cat: 'Personality', q: 'In a group project, you naturally gravitate toward…', opts: ['Leading and setting the direction', 'Doing the research and gathering information', 'The creative or design elements', 'Making sure everyone gets along and contributes'] },
+  { cat: 'Personality', q: 'You receive a compliment on your work. You feel…', opts: ['Pleased but slightly awkward — I deflect it', 'Genuinely proud and happy to hear it', 'Curious about what specifically they liked', 'Motivated to keep doing more of the same'] },
+  { cat: 'Personality', q: 'When you make a mistake, your first instinct is to…', opts: ['Analyse what went wrong so it never happens again', 'Apologise and fix it as fast as possible', 'Move on quickly — dwelling on it doesn\'t help', 'Talk it through with someone I trust'] },
+  { cat: 'Personality', q: 'Your ideal social life looks like…', opts: ['A small tight-knit group I see regularly', 'A wide network of people I dip in and out of', 'One or two very close friendships — quality over quantity', 'Online community plus occasional meetups'] },
+
+  // SCENARIO — DECISION MAKING
+  { cat: 'Scenario', q: 'You\'re given £1,000 to spend however you want. You…', opts: ['Put most of it in savings or invest it', 'Plan a trip or an experience', 'Buy something you\'ve wanted for a long time', 'Split it — save half, spend half on something fun'] },
+  { cat: 'Scenario', q: 'You\'re lost in an unfamiliar city without your phone. You…', opts: ['Stay calm and ask the nearest person for help', 'Retrace your steps methodically until something is familiar', 'Find a café and wait — someone will help eventually', 'Enjoy the unplanned adventure and explore'] },
+  { cat: 'Scenario', q: 'You\'re at a buffet with every cuisine in the world. You…', opts: ['Head straight for the comfort foods you know you love', 'Try something completely unfamiliar — that\'s the whole point', 'Survey every option before making one deliberate plate', 'Pile up a bit of everything and sample as you go'] },
+  { cat: 'Scenario', q: 'You have two job offers: one pays more but is less interesting; the other is your dream role but pays less. You…', opts: ['Take the dream job — passion fuels everything', 'Take the higher-paying one and pursue interests outside work', 'Negotiate — try to get the best of both', 'Ask for more time — I need to think carefully'] },
+  { cat: 'Scenario', q: 'You witness a stranger being rude to a shop worker. You…', opts: ['Step in and say something directly to the rude person', 'Check in quietly with the shop worker afterward', 'Say nothing but seethe about it for the rest of the day', 'Report it to the manager rather than intervene yourself'] },
+
+  // SENSES & ENVIRONMENT
+  { cat: 'Senses', q: 'Which environment helps you think most clearly?', opts: ['Total silence — any noise is distracting', 'Background noise like a café or ambient music', 'Outdoors — fresh air and movement help me focus', 'Doesn\'t matter — I can focus anywhere if I need to'] },
+  { cat: 'Senses', q: 'Your ideal holiday climate is…', opts: ['Hot and sunny — beach, poolside, clear skies', 'Cool and crisp — mountains, forests, fresh air', 'Mild and overcast — city breaks, culture, history', 'Unpredictable — I love variety and weather surprises me'] },
+  { cat: 'Senses', q: 'Which of these sounds is most appealing?', opts: ['Heavy rain against a window at night', 'A busy street market with voices and movement', 'Complete outdoor silence — wind, maybe birds', 'A crackling fire with low background music'] },
+  { cat: 'Senses', q: 'You\'re choosing a scent for your home. You pick…', opts: ['Fresh and clean — like linen or light citrus', 'Warm and woody — cedar, vanilla, amber', 'Earthy and green — eucalyptus, moss, herbs', 'Sweet and cosy — cinnamon, baked goods, florals'] },
+  { cat: 'Senses', q: 'Which texture do you find most satisfying?', opts: ['Smooth and cold — polished stone or glass', 'Soft and plush — velvet, cashmere, thick wool', 'Rough and natural — unfinished wood, worn leather', 'Crisp and light — fresh cotton sheets'] },
+
+  // IMAGINATION & VALUES
+  { cat: 'Imagination', q: 'If you could live in any fictional universe, you\'d choose…', opts: ['A magical world with spells, creatures, and hidden realms', 'A far-future sci-fi world with advanced technology', 'A historical era — the past with all its character', 'A cosy slice-of-life world with no major conflict'] },
+  { cat: 'Values', q: 'Which quality do you most admire in other people?', opts: ['Honesty — even when it\'s uncomfortable', 'Creativity — the ability to see things differently', 'Reliability — always doing what they say they will', 'Empathy — genuinely understanding others\' feelings'] },
+  { cat: 'Values', q: 'What drives your decisions more than anything else?', opts: ['Logic and evidence — what makes objective sense', 'Gut feeling and instinct', 'What feels fair and right to me', 'What impact it will have on others around me'] },
+  { cat: 'Imagination', q: 'If you could have one extraordinary ability, you\'d choose…', opts: ['The ability to learn any skill instantly', 'To understand and speak every language', 'To see the future — just a few days ahead', 'To be invisible whenever I choose'] },
+  { cat: 'Values', q: 'Which statement resonates with you most strongly?', opts: ['"I\'d rather try and fail than never try at all."', '"Slow and steady — consistency beats intensity."', '"I\'d rather do a few things exceptionally well."', '"The journey matters more than the destination."'] },
+  { cat: 'Reflection', q: 'At the end of a good day, what\'s most likely to have made it good?', opts: ['I made real progress on something meaningful to me', 'I had a genuine, fun connection with someone', 'I discovered or learned something new', 'I had peace, quiet, and time to just be'] },
+];
+
+// ─────────────────────────────────────────────
+//  BUILD THE DOM
+// ─────────────────────────────────────────────
+const container = document.getElementById('questionsContainer');
+
+const sectionOrder = ['Colour', 'Visual', 'Habits', 'Personality', 'Scenario', 'Senses', 'Imagination', 'Values', 'Reflection'];
+const sectionLabels = {
+  'Colour':      'Part I — Colour & Visual',
+  'Habits':      'Part II — Habits & Lifestyle',
+  'Personality': 'Part III — Personality',
+  'Scenario':    'Part IV — Decisions & Scenarios',
+  'Senses':      'Part V — Senses & Environment',
+  'Imagination': 'Part VI — Imagination & Values',
+};
+
+let lastCat = '';
+
+questions.forEach((q, i) => {
+  const bigCat = q.cat === 'Visual' ? 'Colour' :
+                 q.cat === 'Values' || q.cat === 'Reflection' ? 'Imagination' : q.cat;
+
+  if (bigCat !== lastCat && sectionLabels[bigCat]) {
+    const div = document.createElement('div');
+    div.className = 'section-divider';
+    div.style.animationDelay = `${0.05 * i}s`;
+    div.innerHTML = `<span>${sectionLabels[bigCat]}</span>`;
+    container.appendChild(div);
+    lastCat = bigCat;
+  }
+
+  const block = document.createElement('div');
+  block.className = 'question-block';
+  block.style.animationDelay = `${0.05 * (i % 10)}s`;
+
+  const optionsHTML = q.opts.map((opt, j) => {
+    const letter = ['A','B','C','D'][j];
+    return `
+      <div>
+        <input type="radio" name="q${i}" id="q${i}_${letter}" value="${letter}">
+        <label class="option-label" for="q${i}_${letter}">
+          <span class="opt-key">${letter}</span>
+          <span class="opt-text">${opt}</span>
+        </label>
+      </div>`;
+  }).join('');
+
+  block.innerHTML = `
+    <div class="q-header">
+      <span class="q-number">Q${String(i+1).padStart(2,'0')}</span>
+      <span class="q-category">${q.cat}</span>
+    </div>
+    <p class="q-text">${q.q}</p>
+    <div class="options">${optionsHTML}</div>`;
+
+  container.appendChild(block);
+});
+
+// ─────────────────────────────────────────────
+//  LIVE PROGRESS
+// ─────────────────────────────────────────────
+function getAnswers() {
+  const ans = {};
+  questions.forEach((_, i) => {
+    const checked = document.querySelector(`input[name="q${i}"]:checked`);
+    if (checked) ans[i] = checked.value;
+  });
+  return ans;
+}
+
+function updateProgress() {
+  const ans = getAnswers();
+  const count = Object.keys(ans).length;
+  document.getElementById('progressFill').style.width = `${(count/30)*100}%`;
+  document.getElementById('progressText').textContent = `${count} / 30`;
+  document.getElementById('answeredCount').textContent = count;
+  document.getElementById('submitBtn').disabled = count < 30;
+}
+
+container.addEventListener('change', updateProgress);
+
+// ─────────────────────────────────────────────
+//  SUBMIT
+// ─────────────────────────────────────────────
+function showToast(msg, isError = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (isError ? ' error' : '');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+document.getElementById('submitBtn').addEventListener('click', async () => {
+  const name = document.getElementById('pupilName').value.trim();
+  if (!name) { showToast('Please enter your name first.', true); return; }
+
+  const answers = getAnswers();
+  if (Object.keys(answers).length < 30) { showToast('Please answer all 30 questions.', true); return; }
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.querySelector('span').textContent = 'Submitting…';
+
+  // Build row: name, q1, q2, … q30
+  const row = { name };
+  questions.forEach((_, i) => { row[`q${i+1}`] = answers[i]; });
+
+  try {
+    await fetch(SHEET_ENDPOINT, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(row)
+    });
+    // no-cors means we can't read the response, but the POST fires
+    document.querySelector('.wrapper').querySelector('.name-section').style.display = 'none';
+    document.getElementById('questionsContainer').style.display = 'none';
+    document.getElementById('submitArea').style.display = 'none';
+    document.querySelector('.progress-bar-wrap').style.display = 'none';
+    document.getElementById('successScreen').classList.add('show');
+  } catch (err) {
+    showToast('Something went wrong. Please try again.', true);
+    btn.disabled = false;
+    btn.querySelector('span').textContent = 'Submit My Answers';
+  }
+});
+</script>
+</body>
+</html>
